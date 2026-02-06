@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "397724472190",
+    "project_id": "flutterapp-cd10e",
+    "storage_bucket": "flutterapp-cd10e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:397724472190:android:2525cc7b4ed1e094fbd92f",
+        "android_client_info": {
+          "package_name": "com.example.mobilekakkak"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCu3bKnTtEgOCXHXtMbD_KCqB65e_e8MA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

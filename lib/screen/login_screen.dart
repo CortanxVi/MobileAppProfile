@@ -1,8 +1,10 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:mobilekakkak/screen/auth_service.dart';
+import 'package:mobilekakkak/screen/punk_dialog.dart';
 
 class LoginScreen extends StatefulWidget {
-  // รับ callback จาก parent เพื่อเปลี่ยนไปยัง SignupScreen โดยไม่ Navigator
   final VoidCallback onGoToSignup;
 
   const LoginScreen({super.key, required this.onGoToSignup});
@@ -14,6 +16,57 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final AuthService _authService = AuthService();
+
+  Future<void> signIn() async {
+    // Validation
+    if (_emailController.text.trim().isEmpty) {
+      PunkDialog.showError(context, 'Please enter your email');
+      return;
+    }
+    if (_passwordController.text.trim().isEmpty) {
+      PunkDialog.showError(context, 'Please enter your password');
+      return;
+    }
+
+    // Show loading
+    PunkDialog.showLoading(context, message: 'SIGNING IN...');
+
+    // Call auth service
+    final result = await _authService.signIn(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+
+    // Close loading dialog
+    if (mounted) Navigator.pop(context);
+
+    // Show result
+    if (result['success']) {
+      if (mounted) {
+        // แสดง Success Dialog
+        PunkDialog.showSuccess(context, result['message']);
+        
+        // รอ 1 วินาที แล้ว redirect ไปหน้า Dashboard
+        Future.delayed(const Duration(seconds: 1), () {
+          if (mounted) {
+            Navigator.pop(context); // ปิด Success Dialog
+            
+            // Navigate to Dashboard (NavigationMenu)
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/home', // route ไปหน้า NavigationMenu/Dashboard
+              (route) => false, // ล้าง stack ทั้งหมด
+            );
+          }
+        });
+      }
+    } else {
+      if (mounted) {
+        PunkDialog.showError(context, result['message']);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
                     onTap: () {
+                      // TODO: Implement forgot password
                       print('Navigate to Forgot Password');
                     },
                     child: Text(
@@ -132,11 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 // Login Button
                 _PunkButton(
-                  onPressed: () {
-                    print('Login button pressed');
-                    print('Email: ${_emailController.text}');
-                    print('Password: ${_passwordController.text}');
-                  },
+                  onPressed: signIn,
                   text: 'ENTER',
                   isPrimary: true,
                 ),
@@ -195,6 +245,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     _SocialIconButton(
                       onPressed: () {
+                        // TODO: Implement Google login
                         print('Google login pressed');
                       },
                       icon: Icons.g_mobiledata,
@@ -203,6 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     _SocialIconButton(
                       onPressed: () {
+                        // TODO: Implement Facebook login
                         print('Facebook login pressed');
                       },
                       icon: Icons.facebook,
@@ -211,6 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     _SocialIconButton(
                       onPressed: () {
+                        // TODO: Implement Apple login
                         print('Apple login pressed');
                       },
                       icon: Icons.apple,
@@ -219,6 +272,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     _SocialIconButton(
                       onPressed: () {
+                        // TODO: Implement LINE login
                         print('LINE login pressed');
                       },
                       icon: Icons.chat_bubble,
@@ -230,7 +284,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 40),
 
-                // Sign Up Link — เรียก callback แทน Navigator
+                // Sign Up Link
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -244,7 +298,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(width: 8),
                     GestureDetector(
-                      // เรียก onGoToSignup จาก parent แทน Navigator.push
                       onTap: widget.onGoToSignup,
                       child: const Text(
                         'SIGN ONE',

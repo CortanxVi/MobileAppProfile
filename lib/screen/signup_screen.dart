@@ -1,8 +1,10 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
+import 'package:mobilekakkak/screen/auth_service.dart';
+import 'package:mobilekakkak/screen/punk_dialog.dart';
+import 'package:mobilekakkak/screen/dashboard.dart';
 
 class SignupScreen extends StatefulWidget {
-  // รับ callback จาก parent เพื่อเปลี่ยนไปยัง LoginScreen โดยไม่ Navigator
   final VoidCallback onGoToLogin;
 
   const SignupScreen({super.key, required this.onGoToLogin});
@@ -17,6 +19,67 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final AuthService _authService = AuthService();
+
+  Future<void> signUp() async {
+    // Validation
+    if (_firstnameController.text.trim().isEmpty) {
+      PunkDialog.showError(context, 'Please enter your first name');
+      return;
+    }
+    if (_lastnameController.text.trim().isEmpty) {
+      PunkDialog.showError(context, 'Please enter your last name');
+      return;
+    }
+    if (_emailController.text.trim().isEmpty) {
+      PunkDialog.showError(context, 'Please enter your email');
+      return;
+    }
+    if (_phoneController.text.trim().isEmpty) {
+      PunkDialog.showError(context, 'Please enter your phone number');
+      return;
+    }
+    if (_passwordController.text.trim().isEmpty) {
+      PunkDialog.showError(context, 'Please enter your password');
+      return;
+    }
+    if (_passwordController.text.length < 6) {
+      PunkDialog.showError(context, 'Password must be at least 6 characters');
+      return;
+    }
+
+    // Show loading
+    PunkDialog.showLoading(context, message: 'CREATING ACCOUNT...');
+
+    // Call auth service
+    final result = await _authService.signUp(
+      email: _emailController.text,
+      password: _passwordController.text,
+      firstName: _firstnameController.text,
+      lastName: _lastnameController.text,
+      phone: _phoneController.text,
+    );
+
+    // Close loading dialog
+    if (mounted) Navigator.pop(context);
+
+    // Show result
+    if (result['success']) {
+      if (mounted) {
+        PunkDialog.showSuccess(context, result['message']);
+        // Navigate to login after successful signup
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) {
+            widget.onGoToLogin(); // Go to login screen
+          }
+        });
+      }
+    } else {
+      if (mounted) {
+        PunkDialog.showError(context, result['message']);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +202,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 // Sign Up Button
                 _PunkButton(
-                  onPressed: () {},
+                  onPressed: signUp,
                   text: 'SIGN CONTRACT',
                   isPrimary: true,
                 ),
@@ -197,25 +260,37 @@ class _SignupScreenState extends State<SignupScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _SocialIconButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        // TODO: Implement Google signup
+                        print('Google signup pressed');
+                      },
                       icon: Icons.g_mobiledata,
                       color: const Color(0xFF4285F4),
                       label: 'Google',
                     ),
                     _SocialIconButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        // TODO: Implement Facebook signup
+                        print('Facebook signup pressed');
+                      },
                       icon: Icons.facebook,
                       color: const Color(0xFF1877F2),
                       label: 'Facebook',
                     ),
                     _SocialIconButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        // TODO: Implement Apple signup
+                        print('Apple signup pressed');
+                      },
                       icon: Icons.apple,
                       color: Colors.white,
                       label: 'Apple',
                     ),
                     _SocialIconButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        // TODO: Implement LINE signup
+                        print('LINE signup pressed');
+                      },
                       icon: Icons.chat_bubble,
                       color: const Color(0xFF00B900),
                       label: 'LINE',
@@ -225,7 +300,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                 const SizedBox(height: 30),
 
-                // Already have account — เรียก callback แทน Navigator
+                // Already have account
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -239,7 +314,6 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(width: 8),
                     GestureDetector(
-                      // เรียก onGoToLogin จาก parent แทน Navigator.pop
                       onTap: widget.onGoToLogin,
                       child: const Text(
                         'LOGIN HERE',
