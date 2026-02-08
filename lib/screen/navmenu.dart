@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:mobilekakkak/screen/dashboard.dart';
-import 'package:mobilekakkak/screen/signup_screen.dart'; // สมมติว่ามีไฟล์นี้
-import 'package:mobilekakkak/screen/login_screen.dart'; // สมมติว่ามีไฟล์นี้
-import 'package:mobilekakkak/theme/punk_theme.dart'; // Import Punk Theme
+import 'package:mobilekakkak/screen/signup_screen.dart';
+import 'package:mobilekakkak/screen/login_screen.dart';
+import 'package:mobilekakkak/screen/weather_screen.dart'; // เพิ่มบรรทัดนี้
+import 'package:mobilekakkak/theme/punk_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class NavigationMenu extends StatefulWidget {
@@ -30,7 +31,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
     final loggedIn = prefs.getBool('isLoggedIn') ?? false;
     setState(() {
       isLoggedIn = loggedIn;
-      _profileScreen = loggedIn ? 'login' : 'signup';
+      _profileScreen = loggedIn ? 'profile' : 'signup';
       _isLoading = false;
     });
   }
@@ -59,9 +60,25 @@ class _NavigationMenuState extends State<NavigationMenu> {
     });
   }
 
+  // ฟังก์ชันสำหรับ Login สำเร็จ
+  void _onLoginSuccess() {
+    setState(() {
+      isLoggedIn = true;
+      selectedIndex = 0; // ไปที่ tab Dashboard
+      _selectedDevice = null;
+    });
+  }
+
+  // ฟังก์ชันสำหรับ Signup สำเร็จ
+  void _onSignupSuccess() {
+    setState(() {
+      _profileScreen = 'login'; // เปลี่ยนเป็นหน้า Login
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    // 1. Loading State (ปรับสีเป็น Punk)
+    // Loading State
     if (_isLoading) {
       return const Scaffold(
         backgroundColor: PunkColors.background,
@@ -71,6 +88,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
       );
     }
 
+    // สร้าง Profile Widget
     Widget profileWidget;
     if (_profileScreen == 'login') {
       profileWidget = LoginScreen(onGoToSignup: _goToSignup);
@@ -78,6 +96,7 @@ class _NavigationMenuState extends State<NavigationMenu> {
       profileWidget = SignupScreen(onGoToLogin: _goToLogin);
     }
 
+    // เลือก Body ที่จะแสดง
     Widget body;
     if (_selectedDevice != null && selectedIndex == 0) {
       body = DeviceDetailPage(
@@ -90,18 +109,16 @@ class _NavigationMenuState extends State<NavigationMenu> {
         children: [
           DashboardPage(onDeviceTap: _onDeviceTap),
           const SearchPage(),
+          const WeatherScreen(), // เพิ่ม Weather Screen
           const AutomationPage(),
-          profileWidget, // หมายเหตุ: ไฟล์ Login/Signup ต้องถูกแก้ให้ใช้ PunkTheme ด้วยเช่นกัน
+          profileWidget,
         ],
       );
     }
 
     return Scaffold(
-      // 2. ใช้สีพื้นหลังดำ
       backgroundColor: PunkColors.background,
       body: body,
-
-      // 3. ปรับแต่ง NavigationBar ให้เข้ากับธีม Punk
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           backgroundColor: PunkColors.surface,
@@ -126,7 +143,8 @@ class _NavigationMenuState extends State<NavigationMenu> {
         child: NavigationBar(
           selectedIndex: selectedIndex,
           onDestinationSelected: (int index) {
-            if (index == 3) {
+            if (index == 4) {
+              // เปลี่ยนจาก 3 เป็น 4 เพราะเพิ่ม Weather tab
               _checkLoginStatus();
             }
             setState(() {
@@ -142,6 +160,10 @@ class _NavigationMenuState extends State<NavigationMenu> {
             NavigationDestination(
               icon: Icon(Icons.search_outlined),
               label: 'SEARCH',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.cloud_outlined), // เพิ่ม Weather
+              label: 'WEATHER',
             ),
             NavigationDestination(
               icon: Icon(Icons.auto_awesome_outlined),

@@ -41,6 +41,7 @@ dependencies:
   introduction_screen: ^4.0.0
   firebase_core: ^4.4.0
   firebase_auth: ^6.1.4
+  http: ^1.6.0
 
 
 dev_dependencies:
