@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:mobilekakkak/models/weather_model.dart';
+import 'package:mobilekakkak/data/weather_model.dart';
 
 class WeatherService {
   // ใส่ API Key ที่ได้จากการสมัคร

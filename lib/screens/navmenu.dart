@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:mobilekakkak/screen/dashboard.dart';
-import 'package:mobilekakkak/screen/signup_screen.dart';
-import 'package:mobilekakkak/screen/login_screen.dart';
-import 'package:mobilekakkak/screen/weather_screen.dart'; // เพิ่มบรรทัดนี้
+import 'package:mobilekakkak/screens/dashboard.dart';
+import 'package:mobilekakkak/screens/signup_screen.dart';
+import 'package:mobilekakkak/screens/login_screen.dart';
+import 'package:mobilekakkak/screens/weather_screen.dart'; // เพิ่มบรรทัดนี้
 import 'package:mobilekakkak/theme/punk_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

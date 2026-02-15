@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mobilekakkak/models/weather_model.dart';
+import 'package:mobilekakkak/data/weather_model.dart';
 import 'package:mobilekakkak/services/weather_service.dart';
 
 class WeatherScreen extends StatefulWidget {

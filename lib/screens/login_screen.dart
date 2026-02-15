@@ -1,8 +1,6 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:mobilekakkak/screen/auth_service.dart';
-import 'package:mobilekakkak/screen/punk_dialog.dart';
+import 'package:mobilekakkak/services/auth_service.dart';
+import 'package:mobilekakkak/screens/punk_dialog.dart';
 
 class LoginScreen extends StatefulWidget {
   final VoidCallback onGoToSignup;
@@ -18,8 +16,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final AuthService _authService = AuthService();
 
+  // ฟังก์ชัน Login ด้วย Email
   Future<void> signIn() async {
-    // Validation
     if (_emailController.text.trim().isEmpty) {
       PunkDialog.showError(context, 'Please enter your email');
       return;
@@ -29,40 +27,45 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // Show loading
     PunkDialog.showLoading(context, message: 'SIGNING IN...');
 
-    // Call auth service
     final result = await _authService.signIn(
       email: _emailController.text,
       password: _passwordController.text,
     );
 
-    // Close loading dialog
-    if (mounted) Navigator.pop(context);
+    _handleAuthResult(result);
+  }
 
-    // Show result
+  // ฟังก์ชัน Login ด้วย Google
+  Future<void> signInWithGoogle() async {
+    PunkDialog.showLoading(context, message: 'CONNECTING TO GOOGLE...');
+
+    final result = await _authService.signInWithGoogle();
+
+    _handleAuthResult(result);
+  }
+
+  void _handleAuthResult(Map<String, dynamic> result) {
+    if (mounted) Navigator.pop(context); // ปิด Loading
+
     if (result['success']) {
       if (mounted) {
-        // แสดง Success Dialog
         PunkDialog.showSuccess(context, result['message']);
-        
-        // รอ 1 วินาที แล้ว redirect ไปหน้า Dashboard
         Future.delayed(const Duration(seconds: 1), () {
           if (mounted) {
             Navigator.pop(context); // ปิด Success Dialog
-            
-            // Navigate to Dashboard (NavigationMenu)
             Navigator.pushNamedAndRemoveUntil(
               context,
-              '/home', // route ไปหน้า NavigationMenu/Dashboard
-              (route) => false, // ล้าง stack ทั้งหมด
+              '/home',
+              (route) => false,
             );
           }
         });
       }
     } else {
-      if (mounted) {
+      // ไม่แสดง Error ถ้า user กดยกเลิกเอง
+      if (result['message'] != 'Sign in cancelled by user' && mounted) {
         PunkDialog.showError(context, result['message']);
       }
     }
@@ -73,11 +76,11 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.black, const Color(0xFF1a0000), Colors.black],
+            colors: [Colors.black, Color(0xFF1a0000), Colors.black],
           ),
         ),
         child: SafeArea(
@@ -185,11 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 40),
 
                 // Login Button
-                _PunkButton(
-                  onPressed: signIn,
-                  text: 'ENTER',
-                  isPrimary: true,
-                ),
+                _PunkButton(onPressed: signIn, text: 'ENTER', isPrimary: true),
 
                 const SizedBox(height: 30),
 
@@ -244,10 +243,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _SocialIconButton(
-                      onPressed: () {
-                        // TODO: Implement Google login
-                        print('Google login pressed');
-                      },
+                      onPressed:
+                          signInWithGoogle, // เชื่อมต่อกับ Google Sign In
                       icon: Icons.g_mobiledata,
                       color: const Color(0xFF4285F4),
                       label: 'Google',

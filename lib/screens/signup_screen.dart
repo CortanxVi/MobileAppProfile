@@ -1,8 +1,6 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
-import 'package:mobilekakkak/screen/auth_service.dart';
-import 'package:mobilekakkak/screen/punk_dialog.dart';
-import 'package:mobilekakkak/screen/dashboard.dart';
+import 'package:mobilekakkak/services/auth_service.dart';
+import 'package:mobilekakkak/screens/punk_dialog.dart';
 
 class SignupScreen extends StatefulWidget {
   final VoidCallback onGoToLogin;
@@ -21,6 +19,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final AuthService _authService = AuthService();
 
+  // ฟังก์ชัน Sign Up ด้วย Email/Password
   Future<void> signUp() async {
     // Validation
     if (_firstnameController.text.trim().isEmpty) {
@@ -81,16 +80,46 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
+  // ฟังก์ชัน Sign Up ด้วย Google
+  Future<void> signUpWithGoogle() async {
+    PunkDialog.showLoading(context, message: 'CONNECTING TO GOOGLE...');
+
+    final result = await _authService.signInWithGoogle();
+
+    if (mounted) Navigator.pop(context);
+
+    if (result['success']) {
+      if (mounted) {
+        PunkDialog.showSuccess(context, 'Account Created Successfully!');
+        Future.delayed(const Duration(seconds: 1), () {
+          if (mounted) {
+            Navigator.pop(context);
+            // Navigate to Home
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/home',
+              (route) => false,
+            );
+          }
+        });
+      }
+    } else {
+      if (result['message'] != 'Sign in cancelled by user' && mounted) {
+        PunkDialog.showError(context, result['message']);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.black, const Color(0xFF1a0000), Colors.black],
+            colors: [Colors.black, Color(0xFF1a0000), Colors.black],
           ),
         ),
         child: SafeArea(
@@ -260,10 +289,8 @@ class _SignupScreenState extends State<SignupScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _SocialIconButton(
-                      onPressed: () {
-                        // TODO: Implement Google signup
-                        print('Google signup pressed');
-                      },
+                      onPressed:
+                          signUpWithGoogle, // เชื่อมต่อกับ Google Sign Up
                       icon: Icons.g_mobiledata,
                       color: const Color(0xFF4285F4),
                       label: 'Google',

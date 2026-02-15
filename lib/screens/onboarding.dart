@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mobilekakkak/screen/dashboard.dart';
-import 'package:mobilekakkak/screen/navmenu.dart';
+import 'package:mobilekakkak/screens/dashboard.dart';
+import 'package:mobilekakkak/screens/navmenu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // โมเดลข้อมูลสำหรับแต่ละหน้า

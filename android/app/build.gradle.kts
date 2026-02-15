@@ -45,3 +45,21 @@ android {
 flutter {
     source = "../.."
 }
+
+buildscript {
+    dependencies {
+        classpath 'com.google.gms:google-services:4.4.0'
+    }
+}
+
+apply plugin: 'com.google.gms.google-services'
+
+android {
+    defaultConfig {
+        minSdkVersion 21  // เปลี่ยนเป็น 21
+    }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:32.7.0')
+}

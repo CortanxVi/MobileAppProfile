@@ -5,10 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_options.dart';
 
 // Import Screens
-import 'package:mobilekakkak/screen/onboarding.dart';
-import 'package:mobilekakkak/screen/login_screen.dart';
-import 'package:mobilekakkak/screen/signup_screen.dart';
-import 'package:mobilekakkak/screen/navmenu.dart';
+import 'package:mobilekakkak/screens/onboarding.dart';
+import 'package:mobilekakkak/screens/login_screen.dart';
+import 'package:mobilekakkak/screens/signup_screen.dart';
+import 'package:mobilekakkak/screens/navmenu.dart';
 
 bool? seen;
 
